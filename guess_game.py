@@ -83,7 +83,7 @@ def play(max_tries):
         print(result)
 
         if result == "정답!":
-            print(f"{tries}번 만에 맞혔어요!")
+            print(f"축하합니다! {tries}번 만에 맞혔어요!")
             return tries
 
     print(f"기회를 다 썼어요. 정답은 {answer}입니다.")
