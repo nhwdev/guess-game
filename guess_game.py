@@ -106,10 +106,15 @@ def ask_again():
 
 def main():
     records = load_records()
+    played = 0
+    won = 0
 
     while True:
         name, max_tries = choose_level(records)
         tries = play(max_tries)
+        played += 1
+        if tries is not None:
+            won += 1
 
         if tries is not None and (name not in records or tries < records[name]):
             records[name] = tries
@@ -117,6 +122,7 @@ def main():
             print(f"{name} 최고 기록!")
 
         if not ask_again():
+            print(f"이번에 {played}판 중 {won}판을 이겼어요.")
             print("게임을 마칠게요. 안녕히 가세요!")
             break
 
