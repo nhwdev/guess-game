@@ -86,6 +86,9 @@ def play(max_tries):
             print(f"축하합니다! {tries}번 만에 맞혔어요!")
             return tries
 
+        if max_tries - tries == 1:
+            print("마지막 기회예요!")
+
     print(f"기회를 다 썼어요. 정답은 {answer}입니다.")
     return None
 
