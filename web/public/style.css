@@ -155,6 +155,7 @@ ol { margin: 0; padding: 0; list-style: none; }
   padding-top: 1rem;
   border-top: 2px dashed #484378;
 }
+#totals { margin: 0 0 0.75rem; color: var(--gold); }
 #scores { margin-top: 0.75rem; }
 #scores li { display: flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.25rem; }
 #scores strong { margin-left: auto; color: var(--gold); }

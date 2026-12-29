@@ -112,7 +112,15 @@ async function sendGuess() {
     $("guess-form").hidden = true;
     $("again").hidden = false;
     $("score-form").hidden = result.status !== "won";
+    await showTotals();
   }
+}
+
+/** 모든 사람의 합계를 보여준다. 게임에는 꼭 필요하지 않으므로 불러오지 못하면 숨긴다. */
+async function showTotals() {
+  const totals = await api("/api/totals").catch(() => null);
+  $("totals").hidden = !totals?.played;
+  if (totals) $("totals").textContent = `모두 ${totals.played}판 중 ${totals.won}판을 이겼어요!`;
 }
 
 async function showScores(level) {
@@ -175,5 +183,6 @@ await withLock(async () => {
     scoreButton.addEventListener("click", () => withLock(() => showScores(key)));
     $("score-levels").append(scoreButton);
   }
+  await showTotals();
   await showScores(Object.keys(levels)[0]);
 });

@@ -1,6 +1,7 @@
 import { LEVELS, createGame, makeGuess, parseGuess } from "./game.js";
 import { canStartGame } from "./limit.js";
 import { addScore, parseNickname, topScores } from "./scores.js";
+import { getTotals } from "./totals.js";
 
 export { StartLimit } from "./limit.js";
 
@@ -56,6 +57,10 @@ export default {
       const level = searchParams.get("level");
       if (!isLevel(level)) return fail(400, "난이도를 골라주세요.");
       return Response.json(await topScores(env.DB, level));
+    }
+
+    if (route === "GET /api/totals") {
+      return Response.json(await getTotals(env.DB));
     }
 
     return fail(404, "찾을 수 없는 주소예요.");
