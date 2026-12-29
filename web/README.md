@@ -32,5 +32,5 @@ npx wrangler d1 execute DB --local --command "DELETE FROM scores WHERE id = 3"
 
 ## 안전장치 바꾸기
 
-- 게임 시작 제한: `wrangler.jsonc`의 `ratelimits`
+- 게임 시작 제한: `src/limit.js`의 `MAX_STARTS`
 - 막을 닉네임: `src/badwords.js`

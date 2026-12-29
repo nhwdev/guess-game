@@ -2,6 +2,8 @@ import { LEVELS, createGame, makeGuess, parseGuess } from "./game.js";
 import { canStartGame } from "./limit.js";
 import { addScore, parseNickname, topScores } from "./scores.js";
 
+export { StartLimit } from "./limit.js";
+
 const isLevel = (level) => typeof level === "string" && Object.hasOwn(LEVELS, level);
 const fail = (status, error) => Response.json({ error }, { status });
 

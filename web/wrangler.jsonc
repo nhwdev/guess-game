@@ -4,13 +4,20 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "send_metrics": false,
+  // 이 주소로만 공개한다. Cloudflare가 자동으로 주는 workers.dev 주소는 쓰지 않는다.
+  "routes": [{ "pattern": "guess.noh.work", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
   // public 폴더의 화면 파일을 보여준다. 여기에 없는 주소는 src/index.js가 처리한다.
   "assets": { "directory": "./public" },
   "d1_databases": [
-    { "binding": "DB", "database_name": "guess-game", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "guess-game", "database_id": "8ef0b3a5-b7c2-4afa-9b7c-e70a271eb51b", "migrations_dir": "migrations" }
   ],
-  // 같은 인터넷 주소에서 60초에 10판까지만 시작할 수 있다.
-  "ratelimits": [
-    { "name": "START_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
-  ]
+  // 게임 시작 횟수를 세는 카운터. 제한 횟수는 src/limit.js에 있다.
+  "durable_objects": {
+    "bindings": [{ "name": "START_LIMIT", "class_name": "StartLimit" }]
+  },
+  "exports": {
+    "StartLimit": { "type": "durable-object", "storage": "sqlite" }
+  }
 }

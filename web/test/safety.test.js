@@ -1,3 +1,4 @@
+import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { hasBadWord } from "../src/badwords.js";
@@ -19,6 +20,30 @@ describe("게임 시작 제한", () => {
     expect((await begin("203.0.113.2")).status).toBe(201);
     // 이미 시작한 게임은 계속할 수 있다.
     expect((await guess(last.data.id, "1")).status).toBe(200);
+  });
+
+  it("한꺼번에 40번 시작해도 정확히 10판만 시작된다", async () => {
+    const results = await Promise.all(Array.from({ length: 40 }, () => begin("203.0.113.3")));
+    expect(results.filter(({ status }) => status === 201)).toHaveLength(10);
+  });
+
+  it("1분이 지난 시작은 세지 않는다", async () => {
+    const counter = env.START_LIMIT.getByName("203.0.113.4");
+    const now = Date.now();
+    const old = Array(4).fill(now - 61_000);
+    const recent = Array(6).fill(now - 30_000);
+    await runInDurableObject(counter, (_, state) => state.storage.put("starts", [...old, ...recent]));
+    const results = [];
+    for (let i = 0; i < 5; i++) results.push((await begin("203.0.113.4")).status);
+    expect(results).toEqual([201, 201, 201, 201, 429]);
+  });
+
+  it("시간이 지나면 기록을 지운다", async () => {
+    await begin("203.0.113.5");
+    const counter = env.START_LIMIT.getByName("203.0.113.5");
+    expect(await runDurableObjectAlarm(counter)).toBe(true);
+    const left = await runInDurableObject(counter, (_, state) => state.storage.get("starts"));
+    expect(left).toBeUndefined();
   });
 
   it("IPv6는 같은 집의 주소를 한 사람으로 본다", () => {

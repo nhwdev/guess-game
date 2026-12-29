@@ -3,50 +3,61 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>숫자 맞추기 게임</title>
-    <link rel="icon" href="data:," />
+    <meta name="theme-color" content="#090f39" />
+    <meta name="description" content="별냥이가 고른 1부터 100 사이의 숫자를 맞혀보세요!" />
+    <title>별냥이의 숫자 맞추기</title>
+    <link rel="icon" href="/img/favicon.png" />
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
     <main>
-      <h1>숫자 맞추기 게임</h1>
+      <h1>
+        <small>별냥이의</small>
+        <img src="/img/icons/star.webp" alt="" />숫자 맞추기<img src="/img/icons/star.webp" alt="" />
+      </h1>
 
-      <section id="start">
-        <p>난이도를 골라주세요.</p>
-        <div id="levels"></div>
-      </section>
+      <div class="scene">
+        <img id="cat" src="/img/cat/idle.webp" alt="" width="320" height="320" />
+        <p id="message" role="status">안녕하세요, 별냥이예요!
+난이도를 골라주세요.</p>
+      </div>
 
-      <section id="game" hidden>
-        <p>1부터 100 사이의 숫자를 맞혀보세요!</p>
-        <p id="tries-left"></p>
-        <form id="guess-form">
-          <label for="guess">숫자 입력</label>
-          <div class="row">
-            <input id="guess" inputmode="numeric" autocomplete="off" />
-            <button>확인</button>
+      <div class="panel">
+        <section id="start" aria-label="난이도 고르기">
+          <div id="levels" class="row"></div>
+        </section>
+
+        <section id="game" aria-label="게임" hidden>
+          <div class="tries">
+            <span id="tries-left"></span>
+            <span id="hearts" aria-hidden="true"></span>
           </div>
-        </form>
-        <form id="score-form" hidden>
-          <label for="nickname">점수판에 올릴 닉네임</label>
-          <div class="row">
-            <input id="nickname" maxlength="10" autocomplete="off" aria-describedby="nickname-help" />
-            <button>등록</button>
-          </div>
-          <p id="nickname-help">누구나 볼 수 있으니 실명이나 연락처는 적지 마세요.</p>
-        </form>
-        <button id="again" hidden>다시 하기</button>
-      </section>
+          <form id="guess-form" class="row">
+            <input id="guess" inputmode="numeric" autocomplete="off" aria-label="숫자 입력" placeholder="숫자 입력" />
+            <button class="main"><img src="/img/icons/wand.webp" alt="" />확인</button>
+          </form>
+          <form id="score-form" hidden>
+            <label for="nickname">점수판에 올릴 닉네임</label>
+            <div class="row">
+              <input id="nickname" maxlength="10" autocomplete="off" aria-describedby="nickname-help" />
+              <button class="main"><img src="/img/icons/trophy.webp" alt="" />등록</button>
+            </div>
+            <p id="nickname-help">누구나 볼 수 있으니 실명이나 연락처는 적지 마세요.</p>
+          </form>
+          <button id="again" hidden><img src="/img/icons/replay.webp" alt="" />다시 하기</button>
 
-      <p id="message" role="status"></p>
-      <ol id="history" aria-label="입력한 숫자"></ol>
+          <h2><img src="/img/icons/book.webp" alt="" />추측 기록</h2>
+          <ol id="history"></ol>
+        </section>
 
-      <section id="scoreboard">
-        <h2>점수판</h2>
-        <div id="score-levels" class="row"></div>
-        <ol id="scores"></ol>
-        <p id="no-scores" hidden>아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</p>
-      </section>
+        <section id="scoreboard">
+          <h2><img src="/img/icons/trophy.webp" alt="" />점수판</h2>
+          <div id="score-levels" class="row"></div>
+          <ol id="scores"></ol>
+          <p id="no-scores" hidden>아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</p>
+        </section>
+      </div>
     </main>
   </body>
 </html>
