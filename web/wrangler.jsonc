@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "guess-game",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  // public 폴더의 화면 파일을 보여준다. 여기에 없는 주소는 src/index.js가 처리한다.
+  "assets": { "directory": "./public" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "guess-game", "migrations_dir": "migrations" }
+  ]
+}
