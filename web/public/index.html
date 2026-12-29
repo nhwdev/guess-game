@@ -27,11 +27,26 @@
             <button>확인</button>
           </div>
         </form>
+        <form id="score-form" hidden>
+          <label for="nickname">점수판에 올릴 닉네임</label>
+          <div class="row">
+            <input id="nickname" maxlength="10" autocomplete="off" aria-describedby="nickname-help" />
+            <button>등록</button>
+          </div>
+          <p id="nickname-help">누구나 볼 수 있으니 실명이나 연락처는 적지 마세요.</p>
+        </form>
         <button id="again" hidden>다시 하기</button>
       </section>
 
       <p id="message" role="status"></p>
       <ol id="history" aria-label="입력한 숫자"></ol>
+
+      <section id="scoreboard">
+        <h2>점수판</h2>
+        <div id="score-levels" class="row"></div>
+        <ol id="scores"></ol>
+        <p id="no-scores" hidden>아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</p>
+      </section>
     </main>
   </body>
 </html>

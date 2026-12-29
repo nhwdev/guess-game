@@ -1,5 +1,7 @@
 import { LEVELS, createGame, makeGuess, parseGuess } from "./game.js";
+import { addScore, parseNickname, topScores } from "./scores.js";
 
+const isLevel = (level) => typeof level === "string" && Object.hasOwn(LEVELS, level);
 const fail = (status, error) => Response.json({ error }, { status });
 
 /** 요청에 담긴 JSON 객체를 읽는다. 읽을 수 없으면 빈 객체를 돌려준다. */
@@ -10,7 +12,7 @@ async function readBody(request) {
 
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
+    const { pathname, searchParams } = new URL(request.url);
     const route = `${request.method} ${pathname}`;
 
     if (route === "GET /api/levels") {
@@ -19,9 +21,7 @@ export default {
 
     if (route === "POST /api/games") {
       const { level } = await readBody(request);
-      if (typeof level !== "string" || !Object.hasOwn(LEVELS, level)) {
-        return fail(400, "난이도를 골라주세요.");
-      }
+      if (!isLevel(level)) return fail(400, "난이도를 골라주세요.");
       const id = await createGame(env.DB, level);
       return Response.json({ id, triesLeft: LEVELS[level].maxTries }, { status: 201 });
     }
@@ -34,6 +34,22 @@ export default {
       return result
         ? Response.json(result)
         : fail(404, "진행 중인 게임이 아니에요. 새 게임을 시작해 주세요.");
+    }
+
+    const scoreRoute = route.match(/^POST \/api\/games\/([0-9a-f-]{36})\/score$/);
+    if (scoreRoute) {
+      const { nickname, error } = parseNickname((await readBody(request)).nickname);
+      if (error) return fail(400, error);
+      const result = await addScore(env.DB, scoreRoute[1], nickname);
+      return result
+        ? Response.json(result, { status: 201 })
+        : fail(409, "점수를 등록할 수 없는 게임이거나 이미 등록했어요.");
+    }
+
+    if (route === "GET /api/scores") {
+      const level = searchParams.get("level");
+      if (!isLevel(level)) return fail(400, "난이도를 골라주세요.");
+      return Response.json(await topScores(env.DB, level));
     }
 
     return fail(404, "찾을 수 없는 주소예요.");
