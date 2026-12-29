@@ -114,6 +114,18 @@ class RecordTest(unittest.TestCase):
         self.assertIn("빈 기록으로 시작할게요.", screen)
         self.assertEqual(self.saved_records(), {"쉬움": 1})
 
+    def test_마칠_때_몇_판을_이겼는지_알려준다(self):
+        win = ["3", "50"]
+        lose = ["3", *["1"] * 5]
+        inputs = [*win, "y", *lose, "y", *win, "n"]
+        _, screen = run_game(guess_game.main, inputs=inputs)
+        self.assertEqual(screen.count("이번에"), 1)
+        self.assertIn("이번에 3판 중 2판을 이겼어요.\n게임을 마칠게요.", screen)
+
+    def test_한_판도_못_이기면_0판이라고_알려준다(self):
+        screen = self.play_easy(*["1"] * 10)
+        self.assertIn("이번에 1판 중 0판을 이겼어요.", screen)
+
 
 if __name__ == "__main__":
     unittest.main()
