@@ -1,8 +1,33 @@
 const $ = (id) => document.getElementById(id);
-const HINTS = { bigger: "더 큰 숫자예요!", smaller: "더 작은 숫자예요!" };
+const HINTS = {
+  bigger: { text: "더 큰 숫자예요!", cat: "higher", icon: "up" },
+  smaller: { text: "더 작은 숫자예요!", cat: "lower", icon: "down" },
+};
+const CORRECT = { text: "정답!", cat: "win", icon: "star" };
+const WELCOME = "안녕하세요, 별냥이예요!\n난이도를 골라주세요.";
 
 let gameId = null;
 let gameLevel = null;
+let maxTries = 0;
+let pose = "idle";
+
+function icon(name, alt = "") {
+  const image = document.createElement("img");
+  image.src = `/img/icons/${name}.webp`;
+  image.alt = alt;
+  return image;
+}
+
+function showCat(name) {
+  $("cat").src = `/img/cat/${name}.webp`;
+}
+
+/** 별냥이가 표정을 바꾸고 말한다. */
+function say(newPose, text) {
+  pose = newPose;
+  showCat(pose);
+  $("message").textContent = text;
+}
 
 /** 서버에 요청을 보낸다. 실패하면 화면에 보여줄 문구를 담은 오류를 던진다. */
 async function api(path, body) {
@@ -26,7 +51,7 @@ async function withLock(work) {
   try {
     await work();
   } catch (error) {
-    $("message").textContent = error.message;
+    say("thinking", error.message);
   } finally {
     buttons.forEach((button) => (button.disabled = false));
   }
@@ -34,13 +59,16 @@ async function withLock(work) {
 
 function showTriesLeft(count) {
   $("tries-left").textContent = `남은 기회 ${count}번`;
+  $("hearts").replaceChildren(
+    ...Array.from({ length: maxTries }, (_, i) => icon(i < count ? "heart" : "heart-empty")),
+  );
 }
 
 function showStart() {
   $("start").hidden = false;
   $("game").hidden = true;
   $("score-form").hidden = true;
-  $("message").textContent = "";
+  say("idle", WELCOME);
   $("history").replaceChildren();
 }
 
@@ -48,8 +76,9 @@ async function startGame(level) {
   const game = await api("/api/games", { level });
   gameId = game.id;
   gameLevel = level;
-  showTriesLeft(game.triesLeft);
-  $("message").textContent = "";
+  maxTries = game.triesLeft;
+  showTriesLeft(maxTries);
+  say("idle", "1부터 100 사이의 숫자를 맞혀보세요!");
   $("start").hidden = true;
   $("game").hidden = false;
   $("guess-form").hidden = false;
@@ -60,7 +89,7 @@ async function startGame(level) {
 
 function describe(result) {
   if (result.status === "won") return `정답!\n축하합니다! ${result.tries}번 만에 맞혔어요!`;
-  const hint = HINTS[result.hint];
+  const hint = HINTS[result.hint].text;
   if (result.status === "lost") {
     return `${hint}\n기회를 다 썼어요. 정답은 ${result.answer}입니다.`;
   }
@@ -71,10 +100,11 @@ async function sendGuess() {
   const text = $("guess").value;
   const result = await api(`/api/games/${gameId}/guesses`, { guess: text });
   showTriesLeft(result.triesLeft);
-  $("message").textContent = describe(result);
+  const { text: hintText, cat, icon: hintIcon } = HINTS[result.hint] ?? CORRECT;
+  say(result.status === "lost" ? "lose" : cat, describe(result));
 
   const item = document.createElement("li");
-  item.textContent = `${text.trim()} - ${HINTS[result.hint] ?? "정답!"}`;
+  item.append(text.trim(), icon(hintIcon, hintText));
   $("history").append(item);
   $("guess").value = "";
 
@@ -91,9 +121,12 @@ async function showScores(level) {
     button.setAttribute("aria-pressed", button.dataset.level === level);
   }
   $("scores").replaceChildren(
-    ...scores.map(({ nickname, tries }) => {
+    ...scores.map(({ nickname, tries }, i) => {
       const item = document.createElement("li");
-      item.textContent = `${nickname} - ${tries}번`;
+      const count = document.createElement("strong");
+      count.textContent = `${tries}번`;
+      item.append(`${i + 1}. ${nickname}`, count);
+      if (i === 0) item.prepend(icon("crown"));
       return item;
     }),
   );
@@ -103,7 +136,7 @@ async function showScores(level) {
 async function sendScore() {
   const { rank } = await api(`/api/games/${gameId}/score`, { nickname: $("nickname").value });
   $("score-form").hidden = true;
-  $("message").textContent = `점수를 등록했어요! 지금 ${rank}위예요.`;
+  say("win", `점수를 등록했어요! 지금 ${rank}위예요.`);
   await showScores(gameLevel);
 }
 
@@ -119,17 +152,25 @@ $("score-form").addEventListener("submit", async (event) => {
   $($("score-form").hidden ? "again" : "nickname").focus();
 });
 $("again").addEventListener("click", showStart);
+$("guess").addEventListener("input", () => showCat($("guess").value ? "thinking" : pose));
+
+// 표정이 바뀔 때 깜빡이지 않도록 그림을 미리 받아둔다.
+for (const name of ["thinking", "higher", "lower", "win", "lose"]) {
+  new Image().src = `/img/cat/${name}.webp`;
+}
 
 await withLock(async () => {
   const levels = await api("/api/levels");
-  for (const [key, { name, maxTries }] of Object.entries(levels)) {
+  for (const [key, level] of Object.entries(levels)) {
     const button = document.createElement("button");
-    button.textContent = `${name} - 기회 ${maxTries}번`;
+    const chances = document.createElement("small");
+    chances.textContent = `기회 ${level.maxTries}번`;
+    button.append(icon(key), level.name, chances);
     button.addEventListener("click", () => withLock(() => startGame(key)));
     $("levels").append(button);
 
     const scoreButton = document.createElement("button");
-    scoreButton.textContent = name;
+    scoreButton.append(icon(key), level.name);
     scoreButton.dataset.level = key;
     scoreButton.addEventListener("click", () => withLock(() => showScores(key)));
     $("score-levels").append(scoreButton);
