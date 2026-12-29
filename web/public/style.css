@@ -32,6 +32,11 @@ button:disabled { opacity: 0.5; cursor: default; }
 
 #levels { display: grid; gap: 0.75rem; }
 .row { display: flex; gap: 0.5rem; }
+.row button { white-space: nowrap; }
 .row input { flex: 1; min-width: 0; }
 #tries-left { font-weight: 700; }
+#nickname-help { margin: 0.25rem 0 1rem; font-size: 0.95rem; }
+#scoreboard { margin-top: 2rem; border-top: 1px solid var(--line); }
+#score-levels button { flex: 1; background: none; color: inherit; border: 1px solid var(--line); }
+#score-levels button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 #message { min-height: 3.2em; white-space: pre-line; font-weight: 700; }
