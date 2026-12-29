@@ -8,5 +8,9 @@
   "assets": { "directory": "./public" },
   "d1_databases": [
     { "binding": "DB", "database_name": "guess-game", "migrations_dir": "migrations" }
+  ],
+  // 같은 인터넷 주소에서 60초에 10판까지만 시작할 수 있다.
+  "ratelimits": [
+    { "name": "START_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
   ]
 }

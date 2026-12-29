@@ -1,24 +1,5 @@
-import { applyD1Migrations } from "cloudflare:test";
-import { env, exports } from "cloudflare:workers";
-import { beforeAll, describe, expect, it } from "vitest";
-
-// 테스트용 데이터베이스는 따로 만들어지므로 실제 게임 기록과 섞이지 않는다.
-beforeAll(() => applyD1Migrations(env.DB, env.TEST_MIGRATIONS));
-
-async function call(path, body) {
-  const options = body !== undefined && { method: "POST", body: JSON.stringify(body) };
-  const response = await exports.default.fetch(`http://game.test${path}`, options || {});
-  return { status: response.status, data: await response.json() };
-}
-
-/** 정답이 50인 게임을 시작한다. */
-async function start(level) {
-  const { data } = await call("/api/games", { level });
-  await env.DB.prepare("UPDATE games SET answer = 50 WHERE id = ?").bind(data.id).run();
-  return data.id;
-}
-
-const guess = (id, text) => call(`/api/games/${id}/guesses`, { guess: text });
+import { describe, expect, it } from "vitest";
+import { call, guess, start } from "./helpers.js";
 
 describe("게임 시작", () => {
   it("난이도와 기회 수가 파이썬 게임과 같다", async () => {

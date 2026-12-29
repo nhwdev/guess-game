@@ -1,27 +1,8 @@
-import { applyD1Migrations } from "cloudflare:test";
-import { env, exports } from "cloudflare:workers";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { env } from "cloudflare:workers";
+import { beforeEach, describe, expect, it } from "vitest";
+import { call, guess, register, scores, start, win } from "./helpers.js";
 
-beforeAll(() => applyD1Migrations(env.DB, env.TEST_MIGRATIONS));
 beforeEach(() => env.DB.prepare("DELETE FROM scores").run());
-
-async function call(path, body) {
-  const options = body !== undefined && { method: "POST", body: JSON.stringify(body) };
-  const response = await exports.default.fetch(`http://game.test${path}`, options || {});
-  return { status: response.status, data: await response.json() };
-}
-
-/** 정답이 50인 게임을 시작해서 guesses를 차례로 입력한다. 게임 번호를 돌려준다. */
-async function play(level, guesses) {
-  const { data } = await call("/api/games", { level });
-  await env.DB.prepare("UPDATE games SET answer = 50 WHERE id = ?").bind(data.id).run();
-  for (const guess of guesses) await call(`/api/games/${data.id}/guesses`, { guess });
-  return data.id;
-}
-
-const win = (level, tries) => play(level, [...Array(tries - 1).fill("1"), "50"]);
-const register = (id, nickname, extra) => call(`/api/games/${id}/score`, { nickname, ...extra });
-const scores = async (level) => (await call(`/api/scores?level=${level}`)).data;
 
 describe("점수 등록", () => {
   it("이긴 게임의 점수를 등록하고 순위를 알려준다", async () => {
@@ -37,7 +18,10 @@ describe("점수 등록", () => {
   });
 
   it("진행 중이거나 진 게임, 없는 게임은 등록할 수 없다", async () => {
-    const ids = [await play("hard", ["1"]), await play("hard", Array(5).fill("1")), crypto.randomUUID()];
+    const playing = await start("hard");
+    const lost = await start("hard");
+    for (let i = 0; i < 5; i++) await guess(lost, "1");
+    const ids = [playing, lost, crypto.randomUUID()];
     for (const id of ids) expect((await register(id, "하나")).status).toBe(409);
     expect(await scores("hard")).toEqual([]);
   });
