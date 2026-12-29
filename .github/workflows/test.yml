@@ -1,0 +1,22 @@
+name: 테스트
+
+# PR을 올리거나 고칠 때마다 실행한다
+on: pull_request
+
+# 코드를 읽기만 할 수 있게 한다
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 코드 가져오기
+        uses: actions/checkout@v7
+      - name: 파이썬 준비하기
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: 테스트 실행하기
+        run: python -m unittest -v
