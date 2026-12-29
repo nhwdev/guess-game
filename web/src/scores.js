@@ -1,3 +1,5 @@
+import { hasBadWord } from "./badwords.js";
+
 /** 닉네임을 확인한다. { nickname } 또는 { error }를 돌려준다. */
 export function parseNickname(text) {
   // 맥에서 나뉘어 입력된 한글(ㅎㅏㄴ)도 한 글자(한)로 합친다.
@@ -5,6 +7,7 @@ export function parseNickname(text) {
   if (!/^[가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9]{1,10}$/.test(nickname)) {
     return { error: "닉네임은 한글, 영어, 숫자로 1~10글자까지 입력해 주세요." };
   }
+  if (hasBadWord(nickname)) return { error: "사용할 수 없는 닉네임이에요. 다른 닉네임을 입력해 주세요." };
   return { nickname };
 }
 

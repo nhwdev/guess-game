@@ -1,4 +1,5 @@
 import { LEVELS, createGame, makeGuess, parseGuess } from "./game.js";
+import { canStartGame } from "./limit.js";
 import { addScore, parseNickname, topScores } from "./scores.js";
 
 const isLevel = (level) => typeof level === "string" && Object.hasOwn(LEVELS, level);
@@ -22,6 +23,9 @@ export default {
     if (route === "POST /api/games") {
       const { level } = await readBody(request);
       if (!isLevel(level)) return fail(400, "난이도를 골라주세요.");
+      if (!(await canStartGame(request, env))) {
+        return fail(429, "게임을 너무 자주 시작했어요. 1분 뒤에 다시 시도해 주세요.");
+      }
       const id = await createGame(env.DB, level);
       return Response.json({ id, triesLeft: LEVELS[level].maxTries }, { status: 201 });
     }
