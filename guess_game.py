@@ -108,6 +108,7 @@ def main():
     records = load_records()
     played = 0
     won = 0
+    won_tries = 0
 
     while True:
         name, max_tries = choose_level(records)
@@ -115,6 +116,7 @@ def main():
         played += 1
         if tries is not None:
             won += 1
+            won_tries += tries
 
         if tries is not None and (name not in records or tries < records[name]):
             records[name] = tries
@@ -122,6 +124,9 @@ def main():
             print(f"{name} 최고 기록!")
 
         if not ask_again():
+            if won > 0:
+                average = won_tries / won
+                print(f"이긴 판의 평균 시도 횟수는 {average:.1f}번이에요.")
             print(f"이번에 {played}판 중 {won}판을 이겼어요.")
             print("게임을 마칠게요. 안녕히 가세요!")
             break
