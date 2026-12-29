@@ -20,3 +20,21 @@ jobs:
           python-version: "3.12"
       - name: 테스트 실행하기
         run: python -m unittest -v
+
+  web-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: 코드 가져오기
+        uses: actions/checkout@v7
+      - name: Node.js 준비하기
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: 필요한 도구 설치하기
+        run: npm ci
+      - name: 웹 테스트 실행하기
+        run: npm test

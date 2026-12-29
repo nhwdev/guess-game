@@ -6,3 +6,7 @@ __pycache__/
 
 # 맥이 자동으로 만드는 파일
 .DS_Store
+
+# 웹 게임을 실행하면 자동으로 생기는 파일
+node_modules/
+.wrangler/
