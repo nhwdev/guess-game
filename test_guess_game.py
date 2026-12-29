@@ -126,6 +126,18 @@ class RecordTest(unittest.TestCase):
         screen = self.play_easy(*["1"] * 10)
         self.assertIn("이번에 1판 중 0판을 이겼어요.", screen)
 
+    def test_평균_시도_횟수는_이긴_판만_센다(self):
+        win_in_1 = ["3", "50"]
+        win_in_2 = ["3", "30", "50"]
+        lose = ["3", *["1"] * 5]
+        inputs = [*win_in_1, "y", *lose, "y", *win_in_2, "n"]
+        _, screen = run_game(guess_game.main, inputs=inputs)
+        self.assertIn("이긴 판의 평균 시도 횟수는 1.5번이에요.", screen)
+
+    def test_한_판도_못_이기면_평균을_보여주지_않는다(self):
+        screen = self.play_easy(*["1"] * 10)
+        self.assertNotIn("평균", screen)
+
 
 if __name__ == "__main__":
     unittest.main()
